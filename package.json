@@ -1,0 +1,24 @@
+{
+  "name": "bayes-explorable",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "data": "python3 scripts/prepare_data.py",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3",
+    "typescript": "~5.9",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "d3": "^7.9.2",
+    "d3-transition": "^3.0.2"
+  }
+}

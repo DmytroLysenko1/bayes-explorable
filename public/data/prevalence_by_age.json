@@ -1,0 +1,134 @@
+{
+  "condition": "синдром Дауна (трисомія 21)",
+  "testId": "nipt",
+  "source": {
+    "citation": "Morris J.K., Mutton D.E., Alberman E. Revised estimates of the maternal age specific live birth prevalence of Down's syndrome. J Med Screen. 2002;9(1):2–6.",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/11943789/"
+  },
+  "rows": [
+    {
+      "age": 18,
+      "prevalence": 0.0006674
+    },
+    {
+      "age": 19,
+      "prevalence": 0.0006714
+    },
+    {
+      "age": 20,
+      "prevalence": 0.0006767
+    },
+    {
+      "age": 21,
+      "prevalence": 0.0006838
+    },
+    {
+      "age": 22,
+      "prevalence": 0.0006933
+    },
+    {
+      "age": 23,
+      "prevalence": 0.000706
+    },
+    {
+      "age": 24,
+      "prevalence": 0.000723
+    },
+    {
+      "age": 25,
+      "prevalence": 0.0007458
+    },
+    {
+      "age": 26,
+      "prevalence": 0.0007767
+    },
+    {
+      "age": 27,
+      "prevalence": 0.0008185
+    },
+    {
+      "age": 28,
+      "prevalence": 0.0008757
+    },
+    {
+      "age": 29,
+      "prevalence": 0.0009544
+    },
+    {
+      "age": 30,
+      "prevalence": 0.0010637
+    },
+    {
+      "age": 31,
+      "prevalence": 0.0012169
+    },
+    {
+      "age": 32,
+      "prevalence": 0.0014339
+    },
+    {
+      "age": 33,
+      "prevalence": 0.0017439
+    },
+    {
+      "age": 34,
+      "prevalence": 0.0021889
+    },
+    {
+      "age": 35,
+      "prevalence": 0.0028275
+    },
+    {
+      "age": 36,
+      "prevalence": 0.0037358
+    },
+    {
+      "age": 37,
+      "prevalence": 0.0050027
+    },
+    {
+      "age": 38,
+      "prevalence": 0.0067142
+    },
+    {
+      "age": 39,
+      "prevalence": 0.0089273
+    },
+    {
+      "age": 40,
+      "prevalence": 0.0116404
+    },
+    {
+      "age": 41,
+      "prevalence": 0.014774
+    },
+    {
+      "age": 42,
+      "prevalence": 0.0181767
+    },
+    {
+      "age": 43,
+      "prevalence": 0.0216568
+    },
+    {
+      "age": 44,
+      "prevalence": 0.0250248
+    },
+    {
+      "age": 45,
+      "prevalence": 0.0281293
+    },
+    {
+      "age": 46,
+      "prevalence": 0.0308746
+    },
+    {
+      "age": 47,
+      "prevalence": 0.0332204
+    },
+    {
+      "age": 48,
+      "prevalence": 0.0351699
+    }
+  ]
+}

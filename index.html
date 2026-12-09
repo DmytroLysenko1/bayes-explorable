@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Інтерактивне пояснення теореми Байєса: чому позитивний результат точного медичного тесту часто виявляється хибною тривогою." />
+    <title>Позитивний тест — ще не діагноз</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до змісту</a>
+    <header class="masthead">
+      <p class="kicker">Explorable explanation · теорема Байєса</p>
+      <h1>Позитивний тест — ще не діагноз</h1>
+      <p class="lede">
+        Чому тест, «точний на 99%», може помилятися в дев’яти випадках із десяти, і що насправді означає ваш результат.
+      </p>
+      <p class="byline">Лисенко Дмитро, група ІК-9-23-Б1ІПЗ(4.0д)</p>
+    </header>
+
+    <main id="main">
+      <p id="load-error" class="load-error" role="alert" hidden></p>
+
+      <section id="hook" aria-labelledby="hook-title">
+        <h2 id="hook-title">Спершу вгадайте</h2>
+        <p>
+          Рідкісна хвороба трапляється в <strong>1 людини з 1000</strong>. Тест на неї точний на <strong>99%</strong>:
+          хворих він знаходить у 99% випадків, а здоровим у 99% випадків каже «ні». Ваш тест позитивний.
+        </p>
+        <p class="question">Яка ймовірність, що ви справді хворі?</p>
+        <div class="control-row">
+          <label for="guess-input">Ваша відповідь</label>
+          <input id="guess-input" type="range" data-control="guess" />
+          <output for="guess-input" data-control="guess"></output>
+          <button type="button" data-control="reveal">Перевірити</button>
+        </div>
+        <div class="chart" data-chart="guess"></div>
+        <p class="verdict" aria-live="polite" data-bind="verdict"></p>
+        <p>
+          Правильна відповідь — лише <strong data-bind="answer"></strong>. Більшість людей, і навіть лікарів, називають
+          число близьке до 99%. Нижче ми розберемося, звідки береться така різниця.
+        </p>
+      </section>
+
+      <section id="crowd" aria-labelledby="crowd-title">
+        <h2 id="crowd-title">1. Тисяча людей</h2>
+        <p>
+          Замість відсотків уявімо <strong data-bind="crowd-size"></strong> людей, які пройшли тест
+          <em data-bind="test-name"></em>. Кожне коло — одна людина. <strong>Заповнене</strong> коло — людина хвора,
+          <strong>порожнє</strong> — здорова. <span class="positive-text">Помаранчевий</span> контур означає позитивний тест,
+          <span class="negative-text">синій</span> — негативний.
+        </p>
+        <p>
+          Хворих серед них лише <strong data-bind="sick"></strong>. Зате позитивний результат отримали
+          <strong data-bind="positives"></strong> людей, і більшість із них — здорові.
+        </p>
+        <div class="controls" role="group" aria-label="Параметри тесту">
+          <label class="control">
+            <span>Тест</span>
+            <select data-parameter="test"></select>
+          </label>
+          <label class="control">
+            <span>Поширеність хвороби</span>
+            <input type="range" data-parameter="prevalence" />
+            <output data-parameter="prevalence"></output>
+          </label>
+          <label class="control">
+            <span>Чутливість — частка хворих, яких тест знаходить</span>
+            <input type="range" data-parameter="sensitivity" />
+            <output data-parameter="sensitivity"></output>
+          </label>
+          <label class="control">
+            <span>Специфічність — частка здорових, яким тест каже «ні»</span>
+            <input type="range" data-parameter="specificity" />
+            <output data-parameter="specificity"></output>
+          </label>
+        </div>
+        <div class="legend" data-legend="outcomes" aria-label="Легенда: чотири групи результатів"></div>
+        <div class="chart" data-chart="crowd"></div>
+        <p class="hint">Наведіть курсор на людину або перейдіть до графіка клавішею Tab і рухайтеся стрілками.</p>
+      </section>
+
+      <section id="frequencies" aria-labelledby="frequencies-title">
+        <h2 id="frequencies-title">2. Порахуймо тільки позитивні</h2>
+        <p>
+          Отримавши позитивний результат, ви опиняєтеся серед <strong data-bind="positives"></strong> людей з позитивним
+          тестом. З них хворі лише <strong data-bind="outcome-truePositive"></strong>, а
+          <strong data-bind="outcome-falsePositive"></strong> — хибні тривоги.
+        </p>
+        <p class="formula">
+          Шанс хвороби = <span data-bind="outcome-truePositive"></span> ÷ (<span data-bind="outcome-truePositive"></span> +
+          <span data-bind="outcome-falsePositive"></span>) ≈ <strong data-bind="ppv"></strong>
+        </p>
+        <p>
+          Це і є <strong>теорема Байєса</strong>: імовірність хвороби після позитивного тесту (прогностична цінність
+          позитивного результату, PPV) залежить не лише від точності тесту, а й від того, наскільки хвороба поширена. А от
+          негативний результат тут дуже надійний: здоровими виявляються <strong data-bind="npv"></strong> людей із
+          негативним тестом.
+        </p>
+        <button type="button" class="toggle" data-control="show-all" aria-pressed="false"></button>
+        <div class="chart" data-chart="frequencies"></div>
+      </section>
+
+      <section id="curve" aria-labelledby="curve-title">
+        <h2 id="curve-title">3. Поширеність вирішує все</h2>
+        <p>
+          Та сама точність дає зовсім різні відповіді залежно від того, кого тестують. Кожна сіра крива — реальний тест із
+          наукових джерел; виділена — тест <em data-bind="test-name"></em>. Перетягніть точку вздовж кривої або клацніть
+          на іншу криву, щоб вибрати тест.
+        </p>
+        <fieldset class="segmented">
+          <legend>Горизонтальна вісь</legend>
+          <label><input type="radio" name="curve-axis" value="prevalence" checked /> Поширеність</label>
+          <label><input type="radio" name="curve-axis" value="age" /> Вік матері (НІПТ)</label>
+        </fieldset>
+        <div class="chart" data-chart="curve"></div>
+        <p>
+          Зараз: <span data-bind="condition"></span>, хворіє <strong data-bind="prevalence"></strong>. Позитивний тест
+          означає хворобу в <strong data-bind="ppv"></strong> випадків. <span class="note" data-bind="prevalence-note"></span>
+        </p>
+        <p>
+          Для НІПТ із майже ідеальною специфічністю (99,96%) шанс, що позитивний результат правдивий, усе одно помітно
+          зростає з віком матері — бо з віком частішає сам синдром Дауна.
+        </p>
+      </section>
+
+      <section id="conclusions" aria-labelledby="conclusions-title">
+        <h2 id="conclusions-title">Висновки</h2>
+        <ul>
+          <li>Точність тесту — це не ймовірність того, що ви хворі. Важить ще й поширеність хвороби.</li>
+          <li>Для рідкісних хвороб більшість позитивних результатів — хибні тривоги, навіть у дуже точного тесту.</li>
+          <li>Думати про 1000 людей замість відсотків — найпростіший спосіб не помилитися.</li>
+        </ul>
+      </section>
+
+      <section id="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Джерела даних</h2>
+        <ol class="sources">
+          <li>
+            Dinnes J. et al. Rapid, point-of-care antigen tests for diagnosis of SARS-CoV-2 infection. Cochrane Database
+            Syst Rev. 2022. <a href="https://pubmed.ncbi.nlm.nih.gov/35866452/">PMID 35866452</a>
+          </li>
+          <li>
+            Lehman C. D. et al. National Performance Benchmarks for Modern Screening Digital Mammography. Radiology. 2017.
+            <a href="https://pubmed.ncbi.nlm.nih.gov/27918707/">PMID 27918707</a>
+          </li>
+          <li>
+            Thompson I. M. et al. Operating characteristics of prostate-specific antigen in men with an initial PSA level of
+            3.0 ng/ml or lower. JAMA. 2005. <a href="https://pubmed.ncbi.nlm.nih.gov/15998892/">PMID 15998892</a>
+          </li>
+          <li>
+            Gil M. M. et al. Analysis of cell-free DNA in maternal blood in screening for aneuploidies: updated
+            meta-analysis. Ultrasound Obstet Gynecol. 2017. <a href="https://pubmed.ncbi.nlm.nih.gov/28397325/">PMID 28397325</a>
+          </li>
+          <li>
+            Morris J. K. et al. Revised estimates of the maternal age specific live birth prevalence of Down’s syndrome. J
+            Med Screen. 2002. <a href="https://pubmed.ncbi.nlm.nih.gov/11943789/">PMID 11943789</a>
+          </li>
+        </ol>
+      </section>
+
+      <section id="rationale" aria-labelledby="rationale-title">
+        <h2 id="rationale-title">Design rationale</h2>
+        <ul>
+          <li>
+            <strong>Кодування.</strong> Кількості показано довжиною стовпців від нуля та положенням на спільній шкалі —
+            найточнішими каналами за Cleveland &amp; McGill. Жодних 3D, кругових діаграм чи обрізаних осей.
+          </li>
+          <li>
+            <strong>Колір.</strong> Результат тесту — категоріальна пара Okabe–Ito (помаранчевий/синій), безпечна для
+            дальтоніків; хвороба кодується заливкою, а не кольором, тож жодна ознака не тримається лише на кольорі. Криві
+            тестів — сірі з прямими підписами, вибрана — чорна (Munzner: виділення через контраст).
+          </li>
+          <li>
+            <strong>Зв’язані подання.</strong> Натовп, стовпці й криві читають один спільний стан: наведення на групу
+            підсвічує її в усіх поданнях, повзунки й перетягування точки змінюють усі графіки разом.
+          </li>
+          <li>
+            <strong>Природні частоти.</strong> 1000 людей замість умовних імовірностей (Gigerenzer &amp; Hoffrage) —
+            сітка-іконки з анімованими переходами (d3.transition, selection.join з enter/update/exit за стабільними
+            ідентифікаторами людей).
+          </li>
+          <li>
+            <strong>Доступність.</strong> Кожен графік має текстову альтернативу, керується з клавіатури, а числа
+            продубльовано в тексті; анімації вимикаються при prefers-reduced-motion.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Лисенко Дмитро, група ІК-9-23-Б1ІПЗ(4.0д). Курс «Веб-технології візуалізації даних». Код і дані:
+        <a href="https://github.com/DmytroLysenko1/bayes-explorable">GitHub</a>.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
