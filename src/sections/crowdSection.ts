@@ -4,7 +4,6 @@ import { Crowd } from '../domain/crowd';
 import { Outcome } from '../domain/outcome';
 import { Random } from '../domain/random';
 import type { ExplorerState } from '../state/explorerState';
-import { Highlight } from '../state/highlight';
 import { required } from '../ui/dom';
 import type { Motion } from '../ui/motion';
 import { OutcomeStyle } from '../ui/theme';
@@ -23,7 +22,7 @@ export class CrowdSection {
       `${CROWD_SIZE} людей: колір — результат тесту, заливка — хвороба. Стрілки переміщують курсор між людьми.`,
       motion,
       tooltip,
-      (outcome) => state.emphasise(outcome === null ? Highlight.none : Highlight.of(outcome)),
+      (outcome) => state.inspect(outcome),
     );
     CrowdSection.buildLegend(required(root, '[data-legend="outcomes"]'), state);
     state.parameters.subscribe(() => this.render(state));
@@ -36,25 +35,28 @@ export class CrowdSection {
   }
 
   private static buildLegend(container: HTMLElement, state: ExplorerState): void {
-    container.replaceChildren(
-      ...Outcome.all.map((outcome) => {
-        const item = document.createElement('button');
-        item.type = 'button';
-        item.className = 'legend-item';
-        const label = document.createElement('span');
-        label.textContent = `${outcome.label} (${outcome.nickname}): `;
-        const value = document.createElement('strong');
-        value.dataset['bind'] = outcomeBinding(outcome);
-        item.append(OutcomeStyle.swatch(outcome), label, value);
-        const focus = () => state.emphasise(Highlight.of(outcome));
-        const blur = () => state.emphasise(Highlight.none);
-        item.addEventListener('pointerenter', focus);
-        item.addEventListener('focus', focus);
-        item.addEventListener('pointerleave', blur);
-        item.addEventListener('blur', blur);
-        return item;
-      }),
+    const items = Outcome.all.map((outcome) => CrowdSection.legendItem(outcome, state));
+    container.replaceChildren(...items.map(({ item }) => item));
+    state.pinned.subscribe((pinned) =>
+      items.forEach(({ outcome, item }) => item.setAttribute('aria-pressed', String(outcome === pinned))),
     );
+  }
+
+  private static legendItem(outcome: Outcome, state: ExplorerState): { outcome: Outcome; item: HTMLButtonElement } {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'legend-item';
+    const label = document.createElement('span');
+    label.textContent = `${outcome.label} (${outcome.nickname}): `;
+    const value = document.createElement('strong');
+    value.dataset['bind'] = outcomeBinding(outcome);
+    item.append(OutcomeStyle.swatch(outcome), label, value);
+    item.addEventListener('pointerenter', () => state.inspect(outcome));
+    item.addEventListener('focus', () => state.inspect(outcome));
+    item.addEventListener('pointerleave', () => state.inspect(document.activeElement === item ? outcome : null));
+    item.addEventListener('blur', () => state.inspect(null));
+    item.addEventListener('click', () => state.togglePin(outcome));
+    return { outcome, item };
   }
 }
 

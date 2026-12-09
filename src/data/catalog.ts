@@ -106,6 +106,9 @@ export class AgeCurve {
     if (points.length < 2) {
       throw new RangeError('age curve needs at least two points');
     }
+    if (points.some((point, index) => index > 0 && point.prevalence < (points[index - 1] as AgePoint).prevalence)) {
+      throw new RangeError('age curve must not decrease');
+    }
   }
 
   static fromJson(json: AgeCurveJson): AgeCurve {
@@ -123,6 +126,20 @@ export class AgeCurve {
     const lower = this.points[Math.max(upperIndex - 1, 0)] ?? this.first;
     const weight = upper.age === lower.age ? 0 : (clamped - lower.age) / (upper.age - lower.age);
     return lower.prevalence + weight * (upper.prevalence - lower.prevalence);
+  }
+
+  covers(prevalence: number): boolean {
+    return prevalence >= this.first.prevalence && prevalence <= this.last.prevalence;
+  }
+
+  ageAt(prevalence: number): number {
+    const clamped = Math.min(Math.max(prevalence, this.first.prevalence), this.last.prevalence);
+    const upperIndex = this.points.findIndex((point) => point.prevalence >= clamped);
+    const upper = this.points[upperIndex] ?? this.last;
+    const lower = this.points[Math.max(upperIndex - 1, 0)] ?? this.first;
+    const span = upper.prevalence - lower.prevalence;
+    const weight = span === 0 ? 0 : (clamped - lower.prevalence) / span;
+    return lower.age + weight * (upper.age - lower.age);
   }
 
   private get first(): AgePoint {

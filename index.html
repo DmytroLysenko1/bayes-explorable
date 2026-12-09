@@ -23,8 +23,9 @@
       <section id="hook" aria-labelledby="hook-title">
         <h2 id="hook-title">Спершу вгадайте</h2>
         <p>
-          Рідкісна хвороба трапляється в <strong>1 людини з 1000</strong>. Тест на неї точний на <strong>99%</strong>:
-          хворих він знаходить у 99% випадків, а здоровим у 99% випадків каже «ні». Ваш тест позитивний.
+          Рідкісною хворобою хворіє <strong data-bind="hook-prevalence"></strong> людей. Тест на неї дуже точний: хворих
+          він знаходить у <strong data-bind="hook-sensitivity"></strong> випадків, а здоровим у
+          <strong data-bind="hook-specificity"></strong> випадків каже «ні». Ваш тест позитивний.
         </p>
         <p class="question">Яка ймовірність, що ви справді хворі?</p>
         <div class="control-row">
@@ -35,9 +36,9 @@
         </div>
         <div class="chart" data-chart="guess"></div>
         <p class="verdict" aria-live="polite" data-bind="verdict"></p>
-        <p>
+        <p data-reveal hidden>
           Правильна відповідь — лише <strong data-bind="answer"></strong>. Більшість людей, і навіть лікарів, називають
-          число близьке до 99%. Нижче ми розберемося, звідки береться така різниця.
+          число, близьке до <span data-bind="hook-sensitivity"></span>. Нижче ми розберемося, звідки береться така різниця.
         </p>
       </section>
 
@@ -50,8 +51,8 @@
           <span class="negative-text">синій</span> — негативний.
         </p>
         <p>
-          Хворих серед них лише <strong data-bind="sick"></strong>. Зате позитивний результат отримали
-          <strong data-bind="positives"></strong> людей, і більшість із них — здорові.
+          Хворих серед них <strong data-bind="sick"></strong>. Зате позитивний результат — у
+          <strong data-bind="positives-people"></strong>, <span data-bind="positives-majority"></span>.
         </p>
         <div class="controls" role="group" aria-label="Параметри тесту">
           <label class="control">
@@ -82,19 +83,20 @@
       <section id="frequencies" aria-labelledby="frequencies-title">
         <h2 id="frequencies-title">2. Порахуймо тільки позитивні</h2>
         <p>
-          Отримавши позитивний результат, ви опиняєтеся серед <strong data-bind="positives"></strong> людей з позитивним
-          тестом. З них хворі лише <strong data-bind="outcome-truePositive"></strong>, а
+          Отримавши позитивний результат, ви опиняєтеся серед <strong data-bind="positives-people"></strong> з позитивним
+          тестом. З них хворі <strong data-bind="outcome-truePositive"></strong>, а
           <strong data-bind="outcome-falsePositive"></strong> — хибні тривоги.
         </p>
         <p class="formula">
-          Шанс хвороби = <span data-bind="outcome-truePositive"></span> ÷ (<span data-bind="outcome-truePositive"></span> +
-          <span data-bind="outcome-falsePositive"></span>) ≈ <strong data-bind="ppv"></strong>
+          Шанс хвороби = <span data-bind="frequency-truePositive"></span> ÷ (<span data-bind="frequency-truePositive"></span> +
+          <span data-bind="frequency-falsePositive"></span>) ≈ <strong data-bind="ppv"></strong>
         </p>
+        <p class="note">У формулі — середні частоти на <span data-bind="crowd-size"></span> людей, тому вони дробові й можуть на одиницю
+          відрізнятися від цілих людей у натовпі.</p>
         <p>
           Це і є <strong>теорема Байєса</strong>: імовірність хвороби після позитивного тесту (прогностична цінність
-          позитивного результату, PPV) залежить не лише від точності тесту, а й від того, наскільки хвороба поширена. А от
-          негативний результат тут дуже надійний: здоровими виявляються <strong data-bind="npv"></strong> людей із
-          негативним тестом.
+          позитивного результату, PPV) залежить не лише від точності тесту, а й від того, наскільки хвороба поширена. Так само
+          і з негативним результатом: здоровими виявляються <strong data-bind="npv"></strong> людей із негативним тестом.
         </p>
         <button type="button" class="toggle" data-control="show-all" aria-pressed="false"></button>
         <div class="chart" data-chart="frequencies"></div>
@@ -103,8 +105,8 @@
       <section id="curve" aria-labelledby="curve-title">
         <h2 id="curve-title">3. Поширеність вирішує все</h2>
         <p>
-          Та сама точність дає зовсім різні відповіді залежно від того, кого тестують. Кожна сіра крива — реальний тест із
-          наукових джерел; виділена — тест <em data-bind="test-name"></em>. Перетягніть точку вздовж кривої або клацніть
+          Та сама точність дає зовсім різні відповіді залежно від того, кого тестують. Кожна сіра крива — тест із
+          наукових джерел (крім умовного «Тест 99%» з початку сторінки); виділена — тест <em data-bind="test-name"></em>. Перетягніть точку вздовж кривої або клацніть
           на іншу криву, щоб вибрати тест.
         </p>
         <fieldset class="segmented">
@@ -118,7 +120,7 @@
           означає хворобу в <strong data-bind="ppv"></strong> випадків. <span class="note" data-bind="prevalence-note"></span>
         </p>
         <p>
-          Для НІПТ із майже ідеальною специфічністю (99,96%) шанс, що позитивний результат правдивий, усе одно помітно
+          Для НІПТ із майже ідеальною специфічністю (<span data-bind="nipt-specificity"></span>) шанс, що позитивний результат правдивий, усе одно помітно
           зростає з віком матері — бо з віком частішає сам синдром Дауна.
         </p>
       </section>

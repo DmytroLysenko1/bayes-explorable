@@ -41,7 +41,7 @@ export abstract class Chart<Model> {
     description: string,
     protected readonly motion: Motion,
   ) {
-    this.svg = select(host).append('svg').attr('role', 'img').attr('aria-label', description);
+    this.svg = select(host).append('svg').attr('role', this.role()).attr('aria-label', description);
     this.plot = this.svg.append('g').attr('class', 'plot');
     new ResizeObserver(() => this.onResize()).observe(host);
   }
@@ -53,6 +53,10 @@ export abstract class Chart<Model> {
 
   protected current(): Model | null {
     return this.model;
+  }
+
+  protected role(): string {
+    return 'img';
   }
 
   protected abstract margin(width: number): Margin;

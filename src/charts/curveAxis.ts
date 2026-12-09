@@ -1,6 +1,6 @@
 import { scaleLinear, scaleLog, type ScaleContinuousNumeric } from 'd3';
 import type { AgeCurve } from '../data/catalog';
-import { oneIn } from '../ui/format';
+import { counted, oneIn, YEARS_GENITIVE } from '../ui/format';
 
 export interface CurveAxis {
   readonly title: string;
@@ -63,6 +63,6 @@ export class MaternalAgeAxis implements CurveAxis {
   }
 
   describe(position: number): string {
-    return `Мати ${Math.round(position)} років: синдром Дауна в ${oneIn(this.prevalenceAt(position))}`;
+    return `Матері ${counted(Math.round(position), YEARS_GENITIVE)}: синдром Дауна в ${oneIn(this.prevalenceAt(position))} живонароджених`;
   }
 }

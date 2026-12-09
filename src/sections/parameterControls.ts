@@ -10,10 +10,12 @@ interface SliderSpec {
   readonly format: (value: number) => string;
 }
 
+const MINIMUM_ACCURACY = 0.05;
+
 const SLIDERS: readonly SliderSpec[] = [
   { key: 'prevalence', scale: new LogScale(0.0001, 0.5), format: (value) => `хворіє ${oneIn(value)}` },
-  { key: 'sensitivity', scale: new LinearScale(0.5, 1), format: percent },
-  { key: 'specificity', scale: new LinearScale(0.5, 1), format: percent },
+  { key: 'sensitivity', scale: new LinearScale(MINIMUM_ACCURACY, 1), format: percent },
+  { key: 'specificity', scale: new LinearScale(MINIMUM_ACCURACY, 1), format: percent },
 ];
 
 export class ParameterControls {
@@ -32,10 +34,7 @@ export class ParameterControls {
   }
 
   private static bindTestPicker(root: HTMLElement, state: ExplorerState): void {
-    const picker = root.querySelector<HTMLSelectElement>('select[data-parameter="test"]');
-    if (picker === null) {
-      return;
-    }
+    const picker = required<HTMLSelectElement>(root, 'select[data-parameter="test"]');
     picker.replaceChildren(
       ...state.catalog.tests.map((test) => {
         const option = document.createElement('option');

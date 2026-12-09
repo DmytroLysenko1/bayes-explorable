@@ -1,18 +1,21 @@
 import { MaternalAgeAxis, PrevalenceAxis, type CurveAxis } from '../charts/curveAxis';
 import { PpvCurveChart, type CurveSeries } from '../charts/ppvCurveChart';
 import type { AgeCurve, TestProfile } from '../data/catalog';
-import type { ExplorerState } from '../state/explorerState';
+import type { ExplorerState, Parameters } from '../state/explorerState';
 import { Observable } from '../state/observable';
-import { required } from '../ui/dom';
+import { required, TextBinder } from '../ui/dom';
+import { percent } from '../ui/format';
 import type { Motion } from '../ui/motion';
 import type { Tooltip } from '../ui/tooltip';
 
 interface CurveMode {
   readonly axis: CurveAxis;
   includes(test: TestProfile): boolean;
+  applies(parameters: Parameters): boolean;
   position(): number;
   move(position: number): void;
-  activate(): void;
+  enter(): void;
+  leave(): void;
 }
 
 class PrevalenceMode implements CurveMode {
@@ -24,6 +27,10 @@ class PrevalenceMode implements CurveMode {
     return true;
   }
 
+  applies(): boolean {
+    return true;
+  }
+
   position(): number {
     return this.state.parameters.get().prevalence;
   }
@@ -32,16 +39,14 @@ class PrevalenceMode implements CurveMode {
     this.state.change({ prevalence: position });
   }
 
-  activate(): void {
-    this.state.change({ prevalence: this.state.test().prevalence });
-  }
-}
+  enter(): void {}
 
-const DEFAULT_MATERNAL_AGE = 30;
+  leave(): void {}
+}
 
 class MaternalAgeMode implements CurveMode {
   readonly axis: MaternalAgeAxis;
-  private readonly age = new Observable(DEFAULT_MATERNAL_AGE);
+  private before: Parameters | null = null;
 
   constructor(
     private readonly state: ExplorerState,
@@ -54,26 +59,41 @@ class MaternalAgeMode implements CurveMode {
     return test.id === this.curve.testId;
   }
 
+  applies(parameters: Parameters): boolean {
+    return parameters.testId === this.curve.testId && this.curve.covers(parameters.prevalence);
+  }
+
   position(): number {
-    return this.age.get();
+    return this.curve.ageAt(this.state.parameters.get().prevalence);
   }
 
   move(position: number): void {
-    this.age.set(position);
     this.state.change({ prevalence: this.curve.prevalenceAt(position) });
   }
 
-  activate(): void {
-    if (this.state.parameters.get().testId !== this.curve.testId) {
-      this.state.selectTest(this.state.catalog.test(this.curve.testId));
+  enter(): void {
+    const current = this.state.parameters.get();
+    if (this.applies(current)) {
+      return;
     }
-    this.move(this.age.get());
+    this.before = current;
+    this.state.selectTest(this.state.catalog.test(this.curve.testId));
+  }
+
+  leave(): void {
+    const before = this.before;
+    this.before = null;
+    if (before !== null && this.applies(this.state.parameters.get())) {
+      this.state.restore(before);
+    }
   }
 }
 
 export class CurveSection {
   private readonly modes: Readonly<Record<string, CurveMode>>;
+  private readonly fallback: CurveMode;
   private readonly mode: Observable<CurveMode>;
+  private readonly switches: readonly HTMLInputElement[];
   private readonly chart: PpvCurveChart;
 
   constructor(
@@ -82,9 +102,14 @@ export class CurveSection {
     tooltip: Tooltip,
     motion: Motion,
   ) {
-    const prevalence = new PrevalenceMode(state);
-    this.modes = { prevalence, age: new MaternalAgeMode(state, state.catalog.ageCurve) };
-    this.mode = new Observable<CurveMode>(prevalence);
+    this.fallback = new PrevalenceMode(state);
+    this.modes = { prevalence: this.fallback, age: new MaternalAgeMode(state, state.catalog.ageCurve) };
+    this.mode = new Observable<CurveMode>(this.fallback);
+    this.switches = [...root.querySelectorAll<HTMLInputElement>('input[name="curve-axis"]')];
+    new TextBinder(root).bind(
+      'nipt-specificity',
+      percent(state.catalog.test(state.catalog.ageCurve.testId).specificity.value),
+    );
     this.chart = new PpvCurveChart(
       required(root, '[data-chart="curve"]'),
       'Криві: як імовірність хвороби при позитивному тесті залежить від поширеності хвороби для кожного тесту',
@@ -95,22 +120,45 @@ export class CurveSection {
         select: (id) => state.selectTest(state.catalog.test(id)),
       },
     );
-    this.bindModeSwitch(root);
+    this.bindModeSwitch();
+    state.parameters.subscribe(() => this.keepModeApplicable());
     state.parameters.subscribe(() => this.render());
     state.guess.subscribe(() => this.render());
-    this.mode.subscribe(() => this.render());
+    this.mode.subscribe((mode) => this.reflectMode(mode));
   }
 
-  private bindModeSwitch(root: HTMLElement): void {
-    root.querySelectorAll<HTMLInputElement>('input[name="curve-axis"]').forEach((input) => {
+  private bindModeSwitch(): void {
+    this.switches.forEach((input) => {
       input.addEventListener('change', () => {
         const mode = this.modes[input.value];
         if (input.checked && mode !== undefined) {
-          this.mode.set(mode);
-          mode.activate();
+          this.switchTo(mode);
         }
       });
     });
+  }
+
+  private switchTo(next: CurveMode): void {
+    const current = this.mode.get();
+    if (current === next) {
+      return;
+    }
+    this.mode.set(next);
+    current.leave();
+    next.enter();
+  }
+
+  private keepModeApplicable(): void {
+    if (!this.mode.get().applies(this.state.parameters.get())) {
+      this.switchTo(this.fallback);
+    }
+  }
+
+  private reflectMode(mode: CurveMode): void {
+    this.switches.forEach((input) => {
+      input.checked = this.modes[input.value] === mode;
+    });
+    this.render();
   }
 
   private render(): void {

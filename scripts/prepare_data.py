@@ -9,6 +9,10 @@ OUTPUT_DIR = Path(__file__).resolve().parent.parent / "public" / "data"
 Z_95 = 1.959964
 
 
+def logit(probability: float) -> float:
+    return math.log(probability / (1 - probability))
+
+
 @dataclass(frozen=True)
 class Source:
     citation: str
@@ -25,8 +29,9 @@ class Proportion:
     def effective_n(self) -> int:
         if self.ci_low is None or self.ci_high is None:
             return self.observed_n
-        standard_error = (self.ci_high - self.ci_low) / (2 * Z_95)
-        return round(self.value * (1 - self.value) / standard_error**2)
+        logit_standard_error = (logit(self.ci_high) - logit(self.ci_low)) / (2 * Z_95)
+        from_interval = 1 / (self.value * (1 - self.value) * logit_standard_error**2)
+        return min(self.observed_n, round(from_interval))
 
     def validate(self, label: str) -> None:
         if not 0 < self.value < 1:
@@ -93,7 +98,7 @@ PCPT_BIOPSIED = 5587
 PCPT_CANCERS = 1225
 
 NIPT_AFFECTED = 1963
-NIPT_UNAFFECTED = 225_032
+NIPT_UNAFFECTED = 223_932
 
 NIPT_REFERENCE_AGE = 30
 
@@ -110,9 +115,9 @@ TESTS = [
         short_name="COVID, симптоми",
         condition="SARS-CoV-2",
         sensitivity=Proportion(0.730, 0.693, 0.764, 11_662),
-        specificity=Proportion(0.991, None, None, 50_574 - 11_662),
+        specificity=Proportion(0.991, 0.990, 0.992, 50_574 - 11_662),
         prevalence=0.05,
-        prevalence_note="5% — сценарій для людей із симптомами з огляду Cochrane",
+        prevalence_note="5% — умовна поширеність серед людей із симптомами, того ж порядку, що в сценаріях огляду Cochrane",
         source=COCHRANE_2022,
     ),
     DiagnosticTest(
@@ -121,9 +126,9 @@ TESTS = [
         short_name="COVID, без симпт.",
         condition="SARS-CoV-2",
         sensitivity=Proportion(0.547, 0.477, 0.616, 2_641),
-        specificity=Proportion(0.997, None, None, 40_956 - 2_641),
+        specificity=Proportion(0.995, 0.994, 0.996, 40_956 - 2_641),
         prevalence=0.005,
-        prevalence_note="0,5% — сценарій для людей без симптомів з огляду Cochrane",
+        prevalence_note="0,5% — умовна поширеність серед людей без симптомів, як у сценаріях огляду Cochrane",
         source=COCHRANE_2022,
     ),
     DiagnosticTest(
@@ -149,7 +154,7 @@ TESTS = [
         sensitivity=Proportion(0.205, None, None, PCPT_CANCERS),
         specificity=Proportion(0.938, None, None, PCPT_BIOPSIED - PCPT_CANCERS),
         prevalence=PCPT_CANCERS / PCPT_BIOPSIED,
-        prevalence_note="21,9% — частка раку серед чоловіків 55+ у PCPT, яким зробили біопсію",
+        prevalence_note="21,9% — частка раку серед чоловіків 55+ з початковим ПСА ≤ 3,0 нг/мл і нормальним пальцевим обстеженням (група плацебо PCPT), яким зробили біопсію",
         source=Source(
             "Thompson I.M. et al. Operating characteristics of prostate-specific antigen in men with an "
             "initial PSA level of 3.0 ng/ml or lower. JAMA. 2005;294(1):66–70.",
@@ -162,9 +167,9 @@ TESTS = [
         short_name="НІПТ",
         condition="синдром Дауна (трисомія 21)",
         sensitivity=Proportion(0.997, 0.991, 0.999, NIPT_AFFECTED),
-        specificity=Proportion(1 - 0.0004, 1 - 0.0008, 1 - 0.0002, NIPT_UNAFFECTED),
+        specificity=Proportion(1 - 0.0004, 1 - 0.0007, 1 - 0.0002, NIPT_UNAFFECTED),
         prevalence=down_syndrome_prevalence(NIPT_REFERENCE_AGE),
-        prevalence_note=f"для матері {NIPT_REFERENCE_AGE} років за моделлю Morris et al. (2002)",
+        prevalence_note=f"поширеність серед живонароджених для матері {NIPT_REFERENCE_AGE} років за моделлю Morris et al. (2002); на час тесту (I триместр) вона ще приблизно на 30% вища",
         source=Source(
             "Gil M.M. et al. Analysis of cell-free DNA in maternal blood in screening for aneuploidies: "
             "updated meta-analysis. Ultrasound Obstet Gynecol. 2017;50(3):302–314.",

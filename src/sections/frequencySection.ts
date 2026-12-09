@@ -2,7 +2,6 @@ import { OutcomeBars } from '../charts/outcomeBars';
 import { CROWD_SIZE, HOVER_TRANSITION_MS } from '../config';
 import { Outcome } from '../domain/outcome';
 import type { ExplorerState } from '../state/explorerState';
-import { Highlight } from '../state/highlight';
 import { Observable } from '../state/observable';
 import { required } from '../ui/dom';
 import type { Motion } from '../ui/motion';
@@ -22,7 +21,7 @@ export class FrequencySection {
       required(root, '[data-chart="frequencies"]'),
       `Скільки з ${CROWD_SIZE} людей потрапляє в кожну групу результатів`,
       motion,
-      (outcome) => state.emphasise(outcome === null ? Highlight.none : Highlight.of(outcome)),
+      (outcome) => state.inspect(outcome),
     );
     const toggle = required<HTMLButtonElement>(root, 'button[data-control="show-all"]');
     toggle.addEventListener('click', () => this.showAll.update((current) => !current));

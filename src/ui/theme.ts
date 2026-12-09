@@ -5,7 +5,7 @@ export const palette = {
   negative: '#0072B2',
   ink: '#1c1c22',
   muted: '#575763',
-  faint: '#a4a4b0',
+  faint: '#7d7d8a',
   grid: '#e4e4ea',
   surface: '#ffffff',
   paper: '#fbfaf7',

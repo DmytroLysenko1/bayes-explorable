@@ -18,6 +18,7 @@ interface Marker {
 }
 
 const PERCENT_TICKS = [0, 0.25, 0.5, 0.75, 1];
+const EDGE_SHARE = 0.2;
 
 export class GuessChart extends Chart<GuessModel> {
   protected margin(): Margin {
@@ -55,7 +56,7 @@ export class GuessChart extends Chart<GuessModel> {
         (enter) => {
           const group = enter.append('g').attr('class', 'marker').attr('opacity', 0);
           group.append('circle').attr('r', 9).attr('stroke-width', 3);
-          group.append('text').attr('text-anchor', 'middle');
+          group.append('text');
           return group.attr('transform', (marker) => `translate(${x(marker.value)},${baseline})`);
         },
         (update) => update,
@@ -71,6 +72,7 @@ export class GuessChart extends Chart<GuessModel> {
         group
           .select('text')
           .attr('y', (marker) => (marker.id === 'guess' ? -16 : 28))
+          .attr('text-anchor', (marker) => GuessChart.anchor(marker.value))
           .text((marker) => `${marker.label}: ${percent(marker.value)}`),
       )
       .transition()
@@ -102,6 +104,16 @@ export class GuessChart extends Chart<GuessModel> {
       .duration(duration)
       .attr('x1', (d) => x(d.from))
       .attr('x2', (d) => x(d.to));
+  }
+
+  private static anchor(value: number): string {
+    if (value < EDGE_SHARE) {
+      return 'start';
+    }
+    if (value > 1 - EDGE_SHARE) {
+      return 'end';
+    }
+    return 'middle';
   }
 
   private static markers(model: GuessModel): Marker[] {

@@ -10,17 +10,17 @@
         "ciLow": 0.693,
         "ciHigh": 0.764,
         "observedN": 11662,
-        "effectiveN": 601
+        "effectiveN": 600
       },
       "specificity": {
         "value": 0.991,
-        "ciLow": null,
-        "ciHigh": null,
+        "ciLow": 0.99,
+        "ciHigh": 0.992,
         "observedN": 38912,
-        "effectiveN": 38912
+        "effectiveN": 33982
       },
       "prevalence": 0.05,
-      "prevalenceNote": "5% — сценарій для людей із симптомами з огляду Cochrane",
+      "prevalenceNote": "5% — умовна поширеність серед людей із симптомами, того ж порядку, що в сценаріях огляду Cochrane",
       "source": {
         "citation": "Dinnes J. et al. Rapid, point-of-care antigen tests for diagnosis of SARS-CoV-2 infection. Cochrane Database Syst Rev. 2022;7:CD013705.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/35866452/"
@@ -36,17 +36,17 @@
         "ciLow": 0.477,
         "ciHigh": 0.616,
         "observedN": 2641,
-        "effectiveN": 197
+        "effectiveN": 194
       },
       "specificity": {
-        "value": 0.997,
-        "ciLow": null,
-        "ciHigh": null,
+        "value": 0.995,
+        "ciLow": 0.994,
+        "ciHigh": 0.996,
         "observedN": 38315,
-        "effectiveN": 38315
+        "effectiveN": 18602
       },
       "prevalence": 0.005,
-      "prevalenceNote": "0,5% — сценарій для людей без симптомів з огляду Cochrane",
+      "prevalenceNote": "0,5% — умовна поширеність серед людей без симптомів, як у сценаріях огляду Cochrane",
       "source": {
         "citation": "Dinnes J. et al. Rapid, point-of-care antigen tests for diagnosis of SARS-CoV-2 infection. Cochrane Database Syst Rev. 2022;7:CD013705.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/35866452/"
@@ -62,14 +62,14 @@
         "ciLow": 0.863,
         "ciHigh": 0.876,
         "observedN": 9927,
-        "effectiveN": 10350
+        "effectiveN": 9927
       },
       "specificity": {
         "value": 0.889,
         "ciLow": 0.888,
         "ciHigh": 0.889,
         "observedN": 1672577,
-        "effectiveN": 1516285
+        "effectiveN": 1528238
       },
       "prevalence": 0.0059,
       "prevalenceNote": "5,9 на 1000 обстежень — виявлені (5,1) плюс пропущені (0,8) раки в BCSC",
@@ -98,7 +98,7 @@
         "effectiveN": 4362
       },
       "prevalence": 0.2192589940934312,
-      "prevalenceNote": "21,9% — частка раку серед чоловіків 55+ у PCPT, яким зробили біопсію",
+      "prevalenceNote": "21,9% — частка раку серед чоловіків 55+ з початковим ПСА ≤ 3,0 нг/мл і нормальним пальцевим обстеженням (група плацебо PCPT), яким зробили біопсію",
       "source": {
         "citation": "Thompson I.M. et al. Operating characteristics of prostate-specific antigen in men with an initial PSA level of 3.0 ng/ml or lower. JAMA. 2005;294(1):66–70.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/15998892/"
@@ -114,17 +114,17 @@
         "ciLow": 0.991,
         "ciHigh": 0.999,
         "observedN": 1963,
-        "effectiveN": 718
+        "effectiveN": 1056
       },
       "specificity": {
         "value": 0.9996,
-        "ciLow": 0.9992,
+        "ciLow": 0.9993,
         "ciHigh": 0.9998,
-        "observedN": 225032,
-        "effectiveN": 17066
+        "observedN": 223932,
+        "effectiveN": 24467
       },
       "prevalence": 0.0010636709512327192,
-      "prevalenceNote": "для матері 30 років за моделлю Morris et al. (2002)",
+      "prevalenceNote": "поширеність серед живонароджених для матері 30 років за моделлю Morris et al. (2002); на час тесту (I триместр) вона ще приблизно на 30% вища",
       "source": {
         "citation": "Gil M.M. et al. Analysis of cell-free DNA in maternal blood in screening for aneuploidies: updated meta-analysis. Ultrasound Obstet Gynecol. 2017;50(3):302–314.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/28397325/"

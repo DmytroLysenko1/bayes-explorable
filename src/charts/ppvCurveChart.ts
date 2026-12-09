@@ -34,7 +34,7 @@ interface Point {
 }
 
 const SAMPLES = 160;
-const LABEL_GAP = 14;
+const LABEL_GAP = 16;
 const KEYBOARD_STEP_SHARE = 0.02;
 const NARROW_WIDTH = 560;
 const Y_TICKS = [0, 0.25, 0.5, 0.75, 1];
@@ -223,6 +223,9 @@ export class PpvCurveChart extends Chart<PpvCurveModel> {
         return handle;
       })
       .attr('aria-label', 'Положення на кривій: стрілки вліво і вправо змінюють поширеність')
+      .attr('aria-valuemin', model.axis.domain()[0])
+      .attr('aria-valuemax', model.axis.domain()[1])
+      .attr('aria-valuenow', model.position)
       .attr('aria-valuetext', (series) => `${model.axis.describe(model.position)}; позитивний тест означає хворобу в ${percent(ppvAt(series, model.position))} випадків`)
       .on('keydown', (event: KeyboardEvent) => this.onKey(event, model));
 

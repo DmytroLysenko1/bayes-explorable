@@ -2,7 +2,7 @@ import { scaleBand, scaleLinear } from 'd3';
 import type { Outcome } from '../domain/outcome';
 import type { OutcomeCounts } from '../domain/outcomeCounts';
 import type { Highlight } from '../state/highlight';
-import { count } from '../ui/format';
+import { count, counted, PERSONS_NOMINATIVE } from '../ui/format';
 import type { Motion } from '../ui/motion';
 import { DIMMED_OPACITY, OutcomeStyle } from '../ui/theme';
 import { drawBottomAxis, layer } from './axes';
@@ -27,6 +27,10 @@ export class OutcomeBars extends Chart<OutcomeBarsModel> {
     private readonly onInspect: (outcome: Outcome | null) => void,
   ) {
     super(host, description, motion);
+  }
+
+  protected override role(): string {
+    return 'list';
   }
 
   protected margin(): Margin {
@@ -59,6 +63,7 @@ export class OutcomeBars extends Chart<OutcomeBarsModel> {
           const row = enter
             .append('g')
             .attr('class', 'row')
+            .attr('role', 'listitem')
             .attr('tabindex', 0)
             .attr('opacity', 0)
             .attr('transform', (outcome) => `translate(0,${y(outcome.kind) ?? 0})`)
@@ -73,7 +78,7 @@ export class OutcomeBars extends Chart<OutcomeBarsModel> {
         (update) => update,
         (exit) => exit.transition().duration(duration).attr('opacity', 0).remove(),
       )
-      .attr('aria-label', (outcome) => `${outcome.label}: ${count(model.counts.of(outcome))} осіб`)
+      .attr('aria-label', (outcome) => `${outcome.label}: ${counted(model.counts.of(outcome), PERSONS_NOMINATIVE)}`)
       .call((row) =>
         row
           .select('rect.hit')

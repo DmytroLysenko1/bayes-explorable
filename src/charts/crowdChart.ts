@@ -53,6 +53,10 @@ export class CrowdChart extends Chart<CrowdModel> {
     this.svg.on('focus', () => this.activate(this.activeIndex ?? 0));
   }
 
+  protected override role(): string {
+    return 'application';
+  }
+
   protected margin(): Margin {
     return { top: 4, right: 4, bottom: 4, left: 4 };
   }
